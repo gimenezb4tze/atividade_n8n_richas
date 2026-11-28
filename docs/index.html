@@ -1,448 +1,627 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Ritual de convite</title>
+    <title>Ritual de convite</title>
 
-<style>
+    <style>
+        body {
+            margin: 0;
+            padding: 16px;
+            background: #14182e;
+            color: #ffd778;
+            font-family: Georgia, serif;
+            text-align: center;
+        }
 
-    body {
-        margin: 0;
-        padding: 16px;
-        background: #14182e;
-        color: #ffd778;
-        font-family: Georgia, serif;
-        text-align: center;
-    }
+        h1 {
+            margin-top: 25px;
+        }
 
-    h1 {
-        margin-top: 25px;
-    }
+        canvas {
+            display: block;
+            margin: 20px auto;
+            max-width: 100%;
+            height: auto;
+            background: black;
+            image-rendering: pixelated;
+        }
 
-    canvas {
-        display: block;
-        margin: 20px auto;
-        max-width: 100%;
-        height: auto;
-        background: black;
-        image-rendering: pixelated;
-    }
+        .canvas-container {
+            position: relative;
+            width: fit-content;
+            max-width: 100%;
+            margin: 20px auto;
+        }
 
-    button {
-        background: none;
-        color: inherit;
-        border: 1px solid;
-        padding: 10px 20px;
-        border-radius: 8px;
-        cursor: pointer;
-        font: inherit;
-        margin-top: 15px;
-    }
+        .canvas-container canvas {
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
 
-    button:hover {
-        background: #ffd778;
-        color: #14182e;
-    }
+        #c {
+            position: relative;
+            z-index: 1;
+        }
 
-    #contagem {
-        margin-top: 20px;
-    }
+        #efeitos {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+        }
 
-    #status {
-        color: #b9a9dc;
-        font-size: 14px;
-    }
+        button {
+            background: none;
+            color: inherit;
+            border: 1px solid;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font: inherit;
+            margin-top: 15px;
+        }
 
-</style>
+        button:hover {
+            background: #ffd778;
+            color: #14182e;
+        }
+
+        #contagem {
+            margin-top: 20px;
+        }
+
+        #status {
+            color: #b9a9dc;
+            font-size: 14px;
+        }
+    </style>
 
 </head>
 
 <body>
 
-<h1>Sor Richard, você é nosso convidado especial!</h1>
+    <h1>Sor Richard, você é nosso convidado especial!</h1>
 
-<p>E nós te invocamos agora para a formatura de IA&Dados 2026...</p>
+    <p>E nós te invocamos agora para a formatura de IA&Dados 2026...</p>
 
-<canvas id="c"></canvas>
+    <div class="canvas-container">
+        <canvas id="c"></canvas>
+        <canvas id="efeitos"></canvas>
+    </div>
 
-<h2 id="contagem"></h2>
+    <h2 id="contagem"></h2>
 
-<p id="status">Preparando o ritual...</p>
+    <p id="status">Preparando o ritual...</p>
 
-<button id="reinvocar">Reinvocar</button>
-
-
-<script>
-
-// ========================================
-// CONFIGURAÇÕES
-// ========================================
-
-const DATA_FORMATURA = new Date(2026, 11, 15);
-
-const DURACAO_SEGUNDOS = 25;
-
-const PAUSA_CENAS = 600;
+    <button id="reinvocar">Reinvocar</button>
 
 
-// ========================================
-// CONTAGEM REGRESSIVA
-// ========================================
+    <script>
 
-function atualizarContagem() {
+        // ========================================
+        // CONFIGURAÇÕES
+        // ========================================
 
-    const dias = Math.ceil(
-        (DATA_FORMATURA - new Date()) / 86400000
-    );
+        const DATA_FORMATURA = new Date(2026, 11, 15);
 
-    document.getElementById("contagem").textContent =
-        dias > 0
-            ? `Faltam ${dias} dias para a formatura, te esperamos lá muahahahaha`
-            : "A formatura chegou, as forças maiores te puxam!";
+        const DURACAO_SEGUNDOS = 25;
 
-}
-
-atualizarContagem();
+        const PAUSA_CENAS = 600;
 
 
-// ========================================
-// CANVAS
-// ========================================
+        // ========================================
+        // CONTAGEM REGRESSIVA
+        // ========================================
 
-const canvas = document.getElementById("c");
+        function atualizarContagem() {
 
-const ctx = canvas.getContext("2d");
+            const dias = Math.ceil(
+                (DATA_FORMATURA - new Date()) / 86400000
+            );
 
-const status = document.getElementById("status");
+            document.getElementById("contagem").textContent =
+                dias > 0
+                    ? `Faltam ${dias} dias para a formatura, te esperamos lá muahahahaha`
+                    : "A formatura chegou, as forças maiores te puxam!";
 
-let desenho = null;
+        }
 
-let animacao = null;
-
-
-// ========================================
-// PREPARAÇÃO
-// ========================================
-
-function preparar(d) {
-
-    desenho = d;
-
-    canvas.width = d.largura;
-    canvas.height = d.altura;
-
-    document.body.style.background = d.fundo;
-
-    ctx.imageSmoothingEnabled = false;
-
-    ctx.fillStyle = d.fundo;
-
-    ctx.fillRect(
-        0,
-        0,
-        canvas.width,
-        canvas.height
-    );
-
-}
+        atualizarContagem();
 
 
-// ========================================
-// DESENHAR RETÂNGULO
-// ========================================
+        // ========================================
+        // CANVAS
+        // ========================================
 
-function desenharRetangulo(r) {
+        const canvas = document.getElementById("c");
 
-    ctx.fillStyle = r.cor;
+        const ctx = canvas.getContext("2d");
 
-    ctx.fillRect(
-        r.x,
-        r.y,
-        r.w,
-        r.h
-    );
+        const canvasEfeitos = document.getElementById("efeitos");
+        const ctxEfeitos = canvasEfeitos.getContext("2d");
 
-}
+        let particulas = [];
+        let efeitosAtivos = false;
 
+        const status = document.getElementById("status");
 
-// ========================================
-// ANIMAÇÃO
-// ========================================
+        let desenho = null;
+
+        let animacao = null;
 
 
-function animar() {
+        // ========================================
+        // PREPARAÇÃO
+        // ========================================
 
-    if (!desenho) return;
+        function preparar(d) {
 
-    cancelAnimationFrame(animacao);
+            desenho = d;
 
-    // Limpa o desenho anterior
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+            canvas.width = d.largura;
+            canvas.height = d.altura;
 
-    ctx.fillStyle = desenho.fundo;
+            document.body.style.background = d.fundo;
 
-    ctx.fillRect(
-        0,
-        0,
-        canvas.width,
-        canvas.height
-    );
+            ctx.imageSmoothingEnabled = false;
 
+            ctx.fillStyle = d.fundo;
 
-    // Duração de cada cena
-    const TEMPOS = {
-        simbolo_fundo: 6000,
-        simbolo_centro: 2500,
-        personagem: 5000
-    };
+            ctx.fillRect(
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
 
-    const PAUSA_CENAS = 500;
-
-    const MENSAGENS = {
-        simbolo_fundo: "O símbolo está sendo invocado...",
-        simbolo_centro: "A energia central está se manifestando...",
-        personagem: "Uma presença está se materializando..."
-    };
-
-
-    let cenaAtual = 0;
-    let indiceRetangulo = 0;
-    let inicioCena = null;
-    let proximaCena = 0;
-
-    const cenas = desenho.cenas;
-
-
-    function passo(tempo) {
-
-        // Todas as cenas foram concluídas
-        if (cenaAtual >= cenas.length) {
-
-            status.textContent = "Ritual concluído.";
-
-            animacao = null;
-
-            return;
         }
 
 
-        // Aguarda a pausa entre as cenas
-        if (tempo < proximaCena) {
+        // ========================================
+        // DESENHAR RETÂNGULO
+        // ========================================
+
+        function desenharRetangulo(r) {
+
+            ctx.fillStyle = r.cor;
+
+            ctx.fillRect(
+                r.x,
+                r.y,
+                r.w,
+                r.h
+            );
+
+        }
+
+        // ========================================
+        // EFEITOS MÁGICOS
+        // ========================================
+
+        function criarParticula() {
+
+            const centroX = canvas.width / 2;
+            const centroY = canvas.height / 2;
+
+            return {
+                x: centroX + (Math.random() - 0.5) * 300,
+                y: centroY + 130 + Math.random() * 180,
+
+                vx: (Math.random() - 0.5) * 1.4,
+                vy: -(0.5 + Math.random() * 1.5),
+
+                tamanho: 1 + Math.random() * 3,
+
+                vida: 1,
+                velocidadeVida: 0.003 + Math.random() * 0.005,
+
+                oscilacao: Math.random() * Math.PI * 2,
+
+                tipo: Math.random() < 0.7 ? "pixel" : "fumaca"
+            };
+
+        }
+
+
+        function atualizarParticulas() {
+
+            // Limpa somente a camada de efeitos
+            ctxEfeitos.clearRect(
+                0,
+                0,
+                canvasEfeitos.width,
+                canvasEfeitos.height
+            );
+
+
+            // Cria novas partículas
+            if (efeitosAtivos && particulas.length < 100) {
+
+                for (let i = 0; i < 3; i++) {
+
+                    particulas.push(criarParticula());
+
+                }
+
+            }
+
+
+            for (let i = particulas.length - 1; i >= 0; i--) {
+
+                const p = particulas[i];
+
+                p.vida -= p.velocidadeVida;
+
+                p.oscilacao += 0.035;
+
+                p.x += p.vx + Math.sin(p.oscilacao) * 0.5;
+                p.y += p.vy;
+
+
+                if (p.vida <= 0) {
+
+                    particulas.splice(i, 1);
+
+                    continue;
+
+                }
+
+
+                if (p.tipo === "pixel") {
+
+                    // Pequenos fragmentos vermelhos
+                    ctxEfeitos.fillStyle =
+                        `rgba(255, ${Math.floor(35 + Math.random() * 35)}, 25, ${p.vida})`;
+
+                    ctxEfeitos.shadowColor = "#ff1717";
+                    ctxEfeitos.shadowBlur = 8;
+
+                    ctxEfeitos.fillRect(
+                        p.x,
+                        p.y,
+                        p.tamanho,
+                        p.tamanho
+                    );
+
+                } else {
+
+                    // Pequenas nuvens de fumaça
+                    const raio = p.tamanho * 5;
+
+                    const gradiente = ctxEfeitos.createRadialGradient(
+                        p.x, p.y, 0,
+                        p.x, p.y, raio
+                    );
+
+                    gradiente.addColorStop(
+                        0,
+                        `rgba(160, 15, 25, ${p.vida * 0.12})`
+                    );
+
+                    gradiente.addColorStop(
+                        1,
+                        "rgba(100, 0, 10, 0)"
+                    );
+
+                    ctxEfeitos.fillStyle = gradiente;
+
+                    ctxEfeitos.beginPath();
+
+                    ctxEfeitos.arc(
+                        p.x,
+                        p.y,
+                        raio,
+                        0,
+                        Math.PI * 2
+                    );
+
+                    ctxEfeitos.fill();
+
+                }
+
+            }
+
+            ctxEfeitos.shadowBlur = 0;
+
+        }
+
+
+
+        // ========================================
+        // ANIMAÇÃO
+        // ========================================
+
+
+        function animar() {
+
+            if (!desenho) return;
+
+            cancelAnimationFrame(animacao);
+
+            // Limpa o desenho anterior
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = desenho.fundo;
+
+            ctx.fillRect(
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
+
+
+            // Duração de cada cena
+            const TEMPOS = {
+                simbolo_fundo: 6000,
+                simbolo_centro: 2500,
+                personagem: 5000
+            };
+
+            const PAUSA_CENAS = 500;
+
+            const MENSAGENS = {
+                simbolo_fundo: "O símbolo está sendo invocado...",
+                simbolo_centro: "A energia central está se manifestando...",
+                personagem: "Uma presença está se materializando..."
+            };
+
+
+            let cenaAtual = 0;
+
+            particulas = [];
+            efeitosAtivos = false;
+
+            ctxEfeitos.clearRect(
+                0,
+                0,
+                canvasEfeitos.width,
+                canvasEfeitos.height
+            );
+
+            let indiceRetangulo = 0;
+            let inicioCena = null;
+            let proximaCena = 0;
+
+            const cenas = desenho.cenas;
+
+
+            function passo(tempo) {
+
+                // Todas as cenas foram concluídas
+                if (cenaAtual >= cenas.length) {
+
+                    status.textContent = "Ritual concluído.";
+
+                    animacao = null;
+
+                    return;
+                }
+
+
+                // Aguarda a pausa entre as cenas
+                if (tempo < proximaCena) {
+
+                    animacao = requestAnimationFrame(passo);
+
+                    return;
+                }
+
+
+                const cena = cenas[cenaAtual];
+
+                const retangulos = cena.retangulos;
+
+                const duracao = TEMPOS[cena.nome] || 2000;
+
+
+                // Início da cena
+                if (inicioCena === null) {
+
+                    inicioCena = tempo;
+                    efeitosAtivos = cena.nome === "personagem";
+                    indiceRetangulo = 0;
+
+                    status.textContent =
+                        MENSAGENS[cena.nome] || "O ritual continua...";
+
+                }
+
+
+                // Calcula o progresso
+                const progresso = Math.min(
+                    (tempo - inicioCena) / duracao,
+                    1
+                );
+
+
+                // Quantidade de retângulos que devem aparecer
+                const quantidade = Math.floor(
+                    progresso * retangulos.length
+                );
+
+
+                // Desenha os novos retângulos
+                while (indiceRetangulo < quantidade) {
+
+                    desenharRetangulo(
+                        retangulos[indiceRetangulo]
+                    );
+
+                    indiceRetangulo++;
+
+                }
+
+
+                // Finaliza a cena
+                if (progresso >= 1) {
+
+                    cenaAtual++;
+
+                    inicioCena = null;
+
+                    indiceRetangulo = 0;
+
+                    proximaCena = tempo + PAUSA_CENAS;
+
+                }
+
+
+                animacao = requestAnimationFrame(passo);
+
+            }
+
 
             animacao = requestAnimationFrame(passo);
 
-            return;
         }
 
 
-        const cena = cenas[cenaAtual];
+        function passo(tempo) {
 
-        const retangulos = cena.retangulos;
+            // Todas as cenas foram concluídas
+            if (cenaAtual >= cenas.length) {
 
-        const duracao = TEMPOS[cena.nome] || 2000;
+                status.textContent = "Ritual concluído.";
 
+                animacao = null;
 
-        // Início da cena
-        if (inicioCena === null) {
-
-            inicioCena = tempo;
-
-            indiceRetangulo = 0;
-
-            status.textContent =
-                MENSAGENS[cena.nome] || "O ritual continua...";
-
-        }
+                return;
+            }
 
 
-        // Calcula o progresso
-        const progresso = Math.min(
-            (tempo - inicioCena) / duracao,
-            1
-        );
+            // Aguarda a pausa entre as cenas
+            if (tempo < proximaCena) {
+
+                animacao = requestAnimationFrame(passo);
+
+                return;
+            }
 
 
-        // Quantidade de retângulos que devem aparecer
-        const quantidade = Math.floor(
-            progresso * retangulos.length
-        );
+            const cena = cenas[cenaAtual];
+
+            const retangulos = cena.retangulos;
 
 
-        // Desenha os novos retângulos
-        while (indiceRetangulo < quantidade) {
+            if (inicioCena === null) {
 
-            desenharRetangulo(
-                retangulos[indiceRetangulo]
+                inicioCena = tempo;
+
+                status.textContent =
+                    cena.nome === "simbolo"
+                        ? "O símbolo está sendo invocado..."
+                        : "Algo está surgindo no centro...";
+
+            }
+
+
+            // Divide o tempo entre as cenas
+            const DURACOES = {
+                simbolo_fundo: 6000,
+                simbolo_centro: 2500,
+                personagem: 5000
+            };
+
+            const duracaoCena = DURACOES[cena.nome] || 3000;
+
+            const progresso = Math.min(
+                (tempo - inicioCena) / duracaoCena,
+                1
             );
 
-            indiceRetangulo++;
 
-        }
+            // Quantos retângulos já podem aparecer
+            const quantidade = Math.floor(
+                progresso * retangulos.length
+            );
 
 
-        // Finaliza a cena
-        if (progresso >= 1) {
+            // Desenha somente os novos retângulos
+            while (indiceRetangulo < quantidade) {
 
-            cenaAtual++;
+                desenharRetangulo(
+                    retangulos[indiceRetangulo]
+                );
 
-            inicioCena = null;
+                indiceRetangulo++;
 
-            indiceRetangulo = 0;
+            }
 
-            proximaCena = tempo + PAUSA_CENAS;
+
+            // Finaliza a cena
+            if (progresso >= 1) {
+
+                cenaAtual++;
+
+                inicioCena = null;
+
+                indiceRetangulo = 0;
+
+                proximaCena = tempo + PAUSA_CENAS;
+
+            }
+
+
+            animacao = requestAnimationFrame(passo);
 
         }
 
 
         animacao = requestAnimationFrame(passo);
 
-    }
 
+        // ========================================
+        // CARREGAMENTO DO JSON
+        // ========================================
 
-    animacao = requestAnimationFrame(passo);
+        fetch("desenho.json")
 
-}
+            .then(resposta => {
 
+                if (!resposta.ok) {
 
-    function passo(tempo) {
+                    throw new Error("Não foi possível carregar desenho.json");
 
-        // Todas as cenas foram concluídas
-        if (cenaAtual >= cenas.length) {
+                }
 
-            status.textContent = "Ritual concluído.";
+                return resposta.json();
 
-            animacao = null;
+            })
 
-            return;
-        }
+            .then(d => {
 
+                preparar(d);
 
-        // Aguarda a pausa entre as cenas
-        if (tempo < proximaCena) {
+                status.textContent = "O ritual vai começar...";
 
-            animacao = requestAnimationFrame(passo);
+                animar();
 
-            return;
-        }
+            })
 
+            .catch(erro => {
 
-        const cena = cenas[cenaAtual];
+                console.error(erro);
 
-        const retangulos = cena.retangulos;
+                status.textContent =
+                    "Erro ao carregar o desenho. Verifique o console.";
 
+            });
 
-        if (inicioCena === null) {
 
-            inicioCena = tempo;
+        // ========================================
+        // BOTÃO REVER
+        // ========================================
 
-            status.textContent =
-                cena.nome === "simbolo"
-                    ? "O símbolo está sendo invocado..."
-                    : "Algo está surgindo no centro...";
+        document.getElementById("reinvocar").onclick = animar;
 
-        }
-
-
-        // Divide o tempo entre as cenas
-        const duracaoCena =
-            tempoTotal * (cenaAtual === 0 ? 0.68 : 0.32);
-
-
-        const progresso = Math.min(
-            (tempo - inicioCena) / duracaoCena,
-            1
-        );
-
-
-        // Quantos retângulos já podem aparecer
-        const quantidade = Math.floor(
-            progresso * retangulos.length
-        );
-
-
-        // Desenha somente os novos retângulos
-        while (indiceRetangulo < quantidade) {
-
-            desenharRetangulo(
-                retangulos[indiceRetangulo]
-            );
-
-            indiceRetangulo++;
-
-        }
-
-
-        // Finaliza a cena
-        if (progresso >= 1) {
-
-            cenaAtual++;
-
-            inicioCena = null;
-
-            indiceRetangulo = 0;
-
-            proximaCena = tempo + PAUSA_CENAS;
-
-        }
-
-
-        animacao = requestAnimationFrame(passo);
-
-    }
-
-
-    animacao = requestAnimationFrame(passo);
-
-
-// ========================================
-// CARREGAMENTO DO JSON
-// ========================================
-
-fetch("desenho.json")
-
-    .then(resposta => {
-
-        if (!resposta.ok) {
-
-            throw new Error("Não foi possível carregar desenho.json");
-
-        }
-
-        return resposta.json();
-
-    })
-
-    .then(d => {
-
-        preparar(d);
-
-        status.textContent = "O ritual vai começar...";
-
-        animar();
-
-    })
-
-    .catch(erro => {
-
-        console.error(erro);
-
-        status.textContent =
-            "Erro ao carregar o desenho. Verifique o console.";
-
-    });
-
-
-// ========================================
-// BOTÃO REVER
-// ========================================
-
-document.getElementById("reinvocar").onclick = animar;
-
-</script>
+    </script>
 
 </body>
+
 </html>
