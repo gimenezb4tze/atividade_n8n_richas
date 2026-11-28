@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -21,15 +22,6 @@
             margin-top: 25px;
         }
 
-        canvas {
-            display: block;
-            margin: 20px auto;
-            max-width: 100%;
-            height: auto;
-            background: black;
-            image-rendering: pixelated;
-        }
-
         .canvas-container {
             position: relative;
             width: fit-content;
@@ -41,11 +33,14 @@
             display: block;
             max-width: 100%;
             height: auto;
+            margin: 0;
+            image-rendering: pixelated;
         }
 
         #c {
             position: relative;
             z-index: 1;
+            background: black;
         }
 
         #efeitos {
@@ -53,6 +48,7 @@
             inset: 0;
             z-index: 2;
             pointer-events: none;
+            background: transparent;
         }
 
         button {
@@ -80,14 +76,15 @@
             font-size: 14px;
         }
     </style>
-
 </head>
 
 <body>
 
     <h1>Sor Richard, você é nosso convidado especial!</h1>
 
-    <p>E nós te invocamos agora para a formatura de IA&Dados 2026...</p>
+    <p>
+        E nós te invocamos agora para a formatura de IA&Dados 2026...
+    </p>
 
     <div class="canvas-container">
         <canvas id="c"></canvas>
@@ -109,9 +106,7 @@
 
         const DATA_FORMATURA = new Date(2026, 11, 15);
 
-        const DURACAO_SEGUNDOS = 25;
-
-        const PAUSA_CENAS = 600;
+        const PAUSA_CENAS = 500;
 
 
         // ========================================
@@ -139,20 +134,18 @@
         // ========================================
 
         const canvas = document.getElementById("c");
-
         const ctx = canvas.getContext("2d");
 
         const canvasEfeitos = document.getElementById("efeitos");
         const ctxEfeitos = canvasEfeitos.getContext("2d");
 
-        let particulas = [];
-        let efeitosAtivos = false;
-
         const status = document.getElementById("status");
 
         let desenho = null;
-
         let animacao = null;
+
+        let particulas = [];
+        let efeitosAtivos = false;
 
 
         // ========================================
@@ -166,9 +159,13 @@
             canvas.width = d.largura;
             canvas.height = d.altura;
 
-            document.body.style.background = d.fundo;
+            canvasEfeitos.width = d.largura;
+            canvasEfeitos.height = d.altura;
 
             ctx.imageSmoothingEnabled = false;
+            ctxEfeitos.imageSmoothingEnabled = false;
+
+            document.body.style.background = d.fundo;
 
             ctx.fillStyle = d.fundo;
 
@@ -199,6 +196,7 @@
 
         }
 
+
         // ========================================
         // EFEITOS MÁGICOS
         // ========================================
@@ -209,20 +207,25 @@
             const centroY = canvas.height / 2;
 
             return {
+
                 x: centroX + (Math.random() - 0.5) * 300,
+
                 y: centroY + 130 + Math.random() * 180,
 
                 vx: (Math.random() - 0.5) * 1.4,
+
                 vy: -(0.5 + Math.random() * 1.5),
 
                 tamanho: 1 + Math.random() * 3,
 
                 vida: 1,
+
                 velocidadeVida: 0.003 + Math.random() * 0.005,
 
                 oscilacao: Math.random() * Math.PI * 2,
 
                 tipo: Math.random() < 0.7 ? "pixel" : "fumaca"
+
             };
 
         }
@@ -230,7 +233,7 @@
 
         function atualizarParticulas() {
 
-            // Limpa somente a camada de efeitos
+            // Limpa somente a camada dos efeitos
             ctxEfeitos.clearRect(
                 0,
                 0,
@@ -239,7 +242,7 @@
             );
 
 
-            // Cria novas partículas
+            // Cria novas partículas durante a aparição
             if (efeitosAtivos && particulas.length < 100) {
 
                 for (let i = 0; i < 3; i++) {
@@ -251,6 +254,7 @@
             }
 
 
+            // Atualiza e desenha as partículas existentes
             for (let i = particulas.length - 1; i >= 0; i--) {
 
                 const p = particulas[i];
@@ -260,9 +264,11 @@
                 p.oscilacao += 0.035;
 
                 p.x += p.vx + Math.sin(p.oscilacao) * 0.5;
+
                 p.y += p.vy;
 
 
+                // Remove partículas que desapareceram
                 if (p.vida <= 0) {
 
                     particulas.splice(i, 1);
@@ -279,6 +285,7 @@
                         `rgba(255, ${Math.floor(35 + Math.random() * 35)}, 25, ${p.vida})`;
 
                     ctxEfeitos.shadowColor = "#ff1717";
+
                     ctxEfeitos.shadowBlur = 8;
 
                     ctxEfeitos.fillRect(
@@ -331,20 +338,26 @@
         }
 
 
-
         // ========================================
-        // ANIMAÇÃO
+        // ANIMAÇÃO PRINCIPAL
         // ========================================
-
 
         function animar() {
 
             if (!desenho) return;
 
-            cancelAnimationFrame(animacao);
+            // Interrompe uma animação anterior
+            if (animacao !== null) {
+                cancelAnimationFrame(animacao);
+            }
 
             // Limpa o desenho anterior
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.clearRect(
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
 
             ctx.fillStyle = desenho.fundo;
 
@@ -355,28 +368,7 @@
                 canvas.height
             );
 
-
-            // Duração de cada cena
-            const TEMPOS = {
-                simbolo_fundo: 6000,
-                simbolo_centro: 2500,
-                personagem: 5000
-            };
-
-            const PAUSA_CENAS = 500;
-
-            const MENSAGENS = {
-                simbolo_fundo: "O símbolo está sendo invocado...",
-                simbolo_centro: "A energia central está se manifestando...",
-                personagem: "Uma presença está se materializando..."
-            };
-
-
-            let cenaAtual = 0;
-
-            particulas = [];
-            efeitosAtivos = false;
-
+            // Limpa os efeitos anteriores
             ctxEfeitos.clearRect(
                 0,
                 0,
@@ -384,23 +376,76 @@
                 canvasEfeitos.height
             );
 
+
+            // Duração de cada cena
+            const TEMPOS = {
+
+                simbolo_fundo: 6000,
+
+                simbolo_centro: 2500,
+
+                personagem: 5000
+
+            };
+
+
+            // Mensagens exibidas durante o ritual
+            const MENSAGENS = {
+
+                simbolo_fundo: "O símbolo está sendo invocado...",
+
+                simbolo_centro: "A energia central está se manifestando...",
+
+                personagem: "Uma presença está se materializando..."
+
+            };
+
+
+            let cenaAtual = 0;
+
             let indiceRetangulo = 0;
+
             let inicioCena = null;
+
             let proximaCena = 0;
 
             const cenas = desenho.cenas;
 
+
+            // Reinicia as partículas
+            particulas = [];
+
+            efeitosAtivos = false;
+
+
+            // ========================================
+            // CICLO DE ANIMAÇÃO
+            // ========================================
 
             function passo(tempo) {
 
                 // Todas as cenas foram concluídas
                 if (cenaAtual >= cenas.length) {
 
+                    efeitosAtivos = false;
+
+                    // Continua animando até as partículas sumirem
+                    if (particulas.length > 0) {
+
+                        atualizarParticulas();
+
+                        animacao = requestAnimationFrame(passo);
+
+                        return;
+
+                    }
+
                     status.textContent = "Ritual concluído.";
 
                     animacao = null;
 
                     return;
+
                 }
 
 
@@ -410,6 +455,7 @@
                     animacao = requestAnimationFrame(passo);
 
                     return;
+
                 }
 
 
@@ -417,15 +463,18 @@
 
                 const retangulos = cena.retangulos;
 
-                const duracao = TEMPOS[cena.nome] || 2000;
+                const duracao = TEMPOS[cena.nome] || 3000;
 
 
                 // Início da cena
                 if (inicioCena === null) {
 
                     inicioCena = tempo;
-                    efeitosAtivos = cena.nome === "personagem";
+
                     indiceRetangulo = 0;
+
+                    // Ativa partículas somente na aparição do personagem
+                    efeitosAtivos = cena.nome === "personagem";
 
                     status.textContent =
                         MENSAGENS[cena.nome] || "O ritual continua...";
@@ -433,7 +482,7 @@
                 }
 
 
-                // Calcula o progresso
+                // Calcula o progresso da cena
                 const progresso = Math.min(
                     (tempo - inicioCena) / duracao,
                     1
@@ -458,8 +507,18 @@
                 }
 
 
+                // Atualiza os efeitos mágicos
+                if (efeitosAtivos || particulas.length > 0) {
+
+                    atualizarParticulas();
+
+                }
+
+
                 // Finaliza a cena
                 if (progresso >= 1) {
+
+                    efeitosAtivos = false;
 
                     cenaAtual++;
 
@@ -477,103 +536,10 @@
             }
 
 
+            // Inicia a animação
             animacao = requestAnimationFrame(passo);
 
         }
-
-
-        function passo(tempo) {
-
-            // Todas as cenas foram concluídas
-            if (cenaAtual >= cenas.length) {
-
-                status.textContent = "Ritual concluído.";
-
-                animacao = null;
-
-                return;
-            }
-
-
-            // Aguarda a pausa entre as cenas
-            if (tempo < proximaCena) {
-
-                animacao = requestAnimationFrame(passo);
-
-                return;
-            }
-
-
-            const cena = cenas[cenaAtual];
-
-            const retangulos = cena.retangulos;
-
-
-            if (inicioCena === null) {
-
-                inicioCena = tempo;
-
-                status.textContent =
-                    cena.nome === "simbolo"
-                        ? "O símbolo está sendo invocado..."
-                        : "Algo está surgindo no centro...";
-
-            }
-
-
-            // Divide o tempo entre as cenas
-            const DURACOES = {
-                simbolo_fundo: 6000,
-                simbolo_centro: 2500,
-                personagem: 5000
-            };
-
-            const duracaoCena = DURACOES[cena.nome] || 3000;
-
-            const progresso = Math.min(
-                (tempo - inicioCena) / duracaoCena,
-                1
-            );
-
-
-            // Quantos retângulos já podem aparecer
-            const quantidade = Math.floor(
-                progresso * retangulos.length
-            );
-
-
-            // Desenha somente os novos retângulos
-            while (indiceRetangulo < quantidade) {
-
-                desenharRetangulo(
-                    retangulos[indiceRetangulo]
-                );
-
-                indiceRetangulo++;
-
-            }
-
-
-            // Finaliza a cena
-            if (progresso >= 1) {
-
-                cenaAtual++;
-
-                inicioCena = null;
-
-                indiceRetangulo = 0;
-
-                proximaCena = tempo + PAUSA_CENAS;
-
-            }
-
-
-            animacao = requestAnimationFrame(passo);
-
-        }
-
-
-        animacao = requestAnimationFrame(passo);
 
 
         // ========================================
@@ -615,7 +581,7 @@
 
 
         // ========================================
-        // BOTÃO REVER
+        // BOTÃO REINVOCAR
         // ========================================
 
         document.getElementById("reinvocar").onclick = animar;
